@@ -12,6 +12,7 @@ import { UnauthorizedError } from "@/lib/apiError.js";
 import { type Request, type Response } from "express";
 import { authService } from "./index.js";
 import { ApiResponse } from "@/lib/apiResponse.js";
+import { env } from "@/config/env.js";
 import {
   clearRefreshTokenCookie,
   setRefreshTokenCookie,
@@ -40,7 +41,7 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
 
 /** Rotates the refresh token from the cookie and issues a new access token. */
 export const refresh = asyncHandler(async (req: Request, res: Response) => {
-  const refreshToken = req.cookies.refreshToken;
+  const refreshToken = req.cookies[env.REFRESH_TOKEN_COOKIE_NAME];
 
   if (!refreshToken) {
     throw UnauthorizedError("Refresh token required.");

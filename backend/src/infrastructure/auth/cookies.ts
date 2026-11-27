@@ -2,7 +2,8 @@
  * @file cookies.ts
  *
  * @description Helpers for setting and clearing the refresh token cookie, with
- * security flags (HttpOnly, Secure in production, strict SameSite).
+ * security flags (HttpOnly, Secure in production, cross-site-compatible
+ * SameSite in production).
  */
 
 import type { CookieOptions, Response } from "express";
@@ -14,7 +15,7 @@ const isProduction = env.NODE_ENV === "production";
 const refreshCookieOptions: CookieOptions = {
   httpOnly: true,
   secure: isProduction,
-  sameSite: "strict",
+  sameSite: isProduction ? "none" : "lax",
   path: "/api/v1/auth/refresh",
   maxAge: env.REFRESH_TOKEN_MAX_AGE,
 };

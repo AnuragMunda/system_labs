@@ -25,6 +25,12 @@ vi.mock("@/infrastructure/auth/cookies.js", () => ({
   clearRefreshTokenCookie: vi.fn(),
 }));
 
+vi.mock("../../../../src/config/env.js", () => ({
+  env: {
+    REFRESH_TOKEN_COOKIE_NAME: "prodRefreshToken",
+  },
+}));
+
 const { authService } = await import("../../../../src/modules/auth/index.js");
 const { setRefreshTokenCookie, clearRefreshTokenCookie } =
   await import("../../../../src/infrastructure/auth/cookies.js");
@@ -160,7 +166,7 @@ describe("refresh", () => {
 
   it("rotates the refresh cookie and responds with the new access token", async () => {
     const req = {
-      cookies: { refreshToken: "old-refresh-token" },
+      cookies: { prodRefreshToken: "old-refresh-token" },
     } as unknown as Request;
     const res = mockRes();
     const next = mockNext();
