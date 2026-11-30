@@ -100,7 +100,10 @@ const repo = {
 
 const archRepo = { findById: vi.fn() } as unknown as ArchitectureRepository;
 
-const projectRepo = { findById: vi.fn() } as unknown as ProjectRepository;
+const projectRepo = {
+  findById: vi.fn(),
+  touch: vi.fn(),
+} as unknown as ProjectRepository;
 
 const execution = {
   start: vi.fn(),
@@ -155,6 +158,7 @@ describe("SimulationService.create", () => {
       savedAt: null,
       createdAt: row.createdAt,
     });
+    expect(projectRepo.touch).toHaveBeenCalledWith(projectId);
   });
 
   it("derives the persisted seed from config.randomSeed", async () => {
@@ -580,6 +584,7 @@ describe("SimulationService.start", () => {
 
     expect(execution.start).toHaveBeenCalledWith(simId);
     expect(result).toMatchObject({ id: simId, status: "running", startedAt });
+    expect(projectRepo.touch).toHaveBeenCalledWith(projectId);
   });
 
   it("rejects a non-owner with a 403 and does not start the simulation", async () => {
@@ -632,6 +637,7 @@ describe("SimulationService control actions", () => {
 
     expect(execution.pause).toHaveBeenCalledWith(simId);
     expect(result.status).toBe("paused");
+    expect(projectRepo.touch).toHaveBeenCalledWith(projectId);
   });
 
   it("resumes a paused simulation via the execution manager", async () => {
@@ -728,6 +734,7 @@ describe("SimulationService.save", () => {
 
     expect(repo.markSaved).toHaveBeenCalledWith(simId, expect.any(Date));
     expect(result.savedAt).toBe(savedAt);
+    expect(projectRepo.touch).toHaveBeenCalledWith(projectId);
   });
 
   it("rejects saving a run owned by someone else with a 403", async () => {
@@ -762,6 +769,7 @@ describe("SimulationService.remove", () => {
 
     expect(repo.delete).toHaveBeenCalledWith(simId);
     expect(result).toMatchObject({ id: simId, status: "completed" });
+    expect(projectRepo.touch).toHaveBeenCalledWith(projectId);
   });
 
   it("refuses to remove a running run with a 409", async () => {

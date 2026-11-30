@@ -73,6 +73,18 @@ export class ProjectRepository {
     return Number(result?.count ?? 0);
   }
 
+  /**
+   * Bumps `updatedAt` to record activity inside the project. Called whenever a
+   * child record (architecture or simulation) is created, changed, or removed so
+   * the project's "last activity" reflects the whole workspace.
+   */
+  async touch(id: string): Promise<void> {
+    await db
+      .update(projectsTable)
+      .set({ updatedAt: new Date() })
+      .where(eq(projectsTable.id, id));
+  }
+
   /** Updates fields on a project, throwing NotFoundError if it lacks an id. */
   async update(id: string, data: UpdateProjectRecord) {
     try {

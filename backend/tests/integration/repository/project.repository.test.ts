@@ -7,6 +7,7 @@
  */
 
 import { describe, it, expect, beforeEach } from "vitest";
+import { eq } from "drizzle-orm";
 import { resetDb, getTestDatabaseUrl } from "../helpers/db.js";
 import { createProjectForUser, createUser } from "../helpers/fixtures.js";
 import { ProjectRepository } from "../../../src/modules/project/project.repository.js";
@@ -202,6 +203,30 @@ describeDb("ProjectRepository", () => {
         statusCode: 404,
         code: "NOT_FOUND",
       });
+    });
+  });
+
+  describe("touch", () => {
+    it("bumps updatedAt without changing other fields", async () => {
+      const { user } = await createUser();
+      const created = await createProjectForUser(user.id, {
+        name: "Activity",
+        description: "tracked",
+      });
+
+      const past = new Date("2000-01-01T00:00:00Z");
+      await db
+        .update(projectsTable)
+        .set({ updatedAt: past })
+        .where(eq(projectsTable.id, created.id));
+
+      await repo.touch(created.id);
+
+      const found = await repo.findById(created.id);
+      expect(found.name).toBe("Activity");
+      expect(found.description).toBe("tracked");
+      expect(found.updatedAt.getTime()).toBeGreaterThan(past.getTime());
+      expect(found.createdAt).toEqual(created.createdAt);
     });
   });
 

@@ -40,7 +40,7 @@ export class ArchitectureService {
 
     this.assertOwner(project, userId);
 
-    return this.repository.create({
+    const architecture = await this.repository.create({
       projectId: data.projectId,
       name: data.name,
       description: data.description,
@@ -49,6 +49,10 @@ export class ArchitectureService {
         edges: data.edges,
       },
     });
+
+    await this.projectRepository.touch(project.id);
+
+    return architecture;
   }
 
   /**
@@ -135,7 +139,11 @@ export class ArchitectureService {
         : {}),
     };
 
-    return this.repository.update(id, record);
+    const architecture = await this.repository.update(id, record);
+
+    await this.projectRepository.touch(existing.projectId);
+
+    return architecture;
   }
 
   /** Deletes an architecture, rejecting callers who don't own its project. */
@@ -145,7 +153,11 @@ export class ArchitectureService {
 
     this.assertOwner(project, userId);
 
-    return this.repository.delete(id);
+    const architecture = await this.repository.delete(id);
+
+    await this.projectRepository.touch(existing.projectId);
+
+    return architecture;
   }
 
   /** Throws ForbiddenError unless the user owns the given project. */

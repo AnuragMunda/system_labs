@@ -100,6 +100,8 @@ export class SimulationService {
       snapshot,
     });
 
+    await this.projectRepository.touch(project.id);
+
     return this.toDetails(simulation);
   }
 
@@ -234,12 +236,14 @@ export class SimulationService {
   async start(id: string, userId: string): Promise<SimulationDetails> {
     const simulation = await this.repository.findById(id);
 
-    await this.assertOwnerForSimulation(simulation, userId);
+    const project = await this.assertOwnerForSimulation(simulation, userId);
     this.assertTransition(simulation.status, "start");
 
-    const claimed = await this.execution.start(id);
+    const claimed = this.assertApplied(await this.execution.start(id), "start");
 
-    return this.toDetails(this.assertApplied(claimed, "start"));
+    await this.projectRepository.touch(project.id);
+
+    return this.toDetails(claimed);
   }
 
   /** Pauses a running simulation the caller owns. */
@@ -264,13 +268,15 @@ export class SimulationService {
   async save(id: string, userId: string): Promise<SimulationDetails> {
     const simulation = await this.repository.findById(id);
 
-    await this.assertOwnerForSimulation(simulation, userId);
+    const project = await this.assertOwnerForSimulation(simulation, userId);
 
     const saved = await this.repository.markSaved(id, new Date());
 
     if (!saved) {
       throw NotFoundError();
     }
+
+    await this.projectRepository.touch(project.id);
 
     return this.toDetails(saved);
   }
@@ -282,7 +288,7 @@ export class SimulationService {
   async remove(id: string, userId: string): Promise<SimulationDetails> {
     const simulation = await this.repository.findById(id);
 
-    await this.assertOwnerForSimulation(simulation, userId);
+    const project = await this.assertOwnerForSimulation(simulation, userId);
 
     if (simulation.status === "running" || simulation.status === "paused") {
       throw ConflictError(
@@ -307,6 +313,8 @@ export class SimulationService {
       throw NotFoundError();
     }
 
+    await this.projectRepository.touch(project.id);
+
     return this.toDetails(deleted);
   }
 
@@ -322,12 +330,17 @@ export class SimulationService {
   ): Promise<SimulationDetails> {
     const simulation = await this.repository.findById(id);
 
-    await this.assertOwnerForSimulation(simulation, userId);
+    const project = await this.assertOwnerForSimulation(simulation, userId);
     this.assertTransition(simulation.status, action);
 
-    const updated = await this.execution[action](id);
+    const updated = this.assertApplied(
+      await this.execution[action](id),
+      action,
+    );
 
-    return this.toDetails(this.assertApplied(updated, action));
+    await this.projectRepository.touch(project.id);
+
+    return this.toDetails(updated);
   }
 
   /**
@@ -356,10 +369,12 @@ export class SimulationService {
   private async assertOwnerForSimulation(
     simulation: SimulationRow,
     userId: string,
-  ): Promise<void> {
+  ): Promise<Project> {
     const project = await this.loadProject(simulation);
 
     this.assertOwner(project, userId);
+
+    return project;
   }
 
   /**

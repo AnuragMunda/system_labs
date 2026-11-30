@@ -28,6 +28,7 @@ export default function ProjectOverviewPage() {
   const latestUpdatedAt = [
     project?.updatedAt,
     ...architectures.map((architecture) => architecture.updatedAt),
+    ...simulations.map((simulation) => simulation.createdAt),
   ]
     .filter((value): value is string => Boolean(value))
     .sort()

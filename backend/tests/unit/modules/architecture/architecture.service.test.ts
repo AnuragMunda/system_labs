@@ -70,6 +70,7 @@ const projectRepo = {
   findById: vi.fn(),
   findPaginatedByOwner: vi.fn(),
   countByOwner: vi.fn(),
+  touch: vi.fn(),
   update: vi.fn(),
   delete: vi.fn(),
 } as unknown as ProjectRepository;
@@ -114,6 +115,7 @@ describe("ArchitectureService.create", () => {
       },
     });
     expect(result).toEqual(existingArchitecture);
+    expect(projectRepo.touch).toHaveBeenCalledWith(projectId);
   });
 
   it("rejects creating in a project owned by someone else with a 403", async () => {
@@ -316,6 +318,7 @@ describe("ArchitectureService.update", () => {
     });
     expect(archRepo.update).toHaveBeenCalledOnce();
     expect(result.graph).toEqual({ nodes: newNodes, edges: newEdges });
+    expect(projectRepo.touch).toHaveBeenCalledWith(projectId);
   });
 
   it("merges existing edges when only nodes are provided", async () => {
@@ -471,6 +474,7 @@ describe("ArchitectureService.delete", () => {
     expect(archRepo.delete).toHaveBeenCalledWith(uuid);
     expect(archRepo.delete).toHaveBeenCalledOnce();
     expect(result).toEqual(existingArchitecture);
+    expect(projectRepo.touch).toHaveBeenCalledWith(projectId);
   });
 
   it("rejects deletion from a non-owner with a 403 and skips the repository", async () => {
