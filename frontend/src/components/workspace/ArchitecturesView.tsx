@@ -1,12 +1,13 @@
-// Architectures tab view: section header (eyebrow + project name + tagline +
-// "New Architecture"), a search/sort toolbar, and a searchable/sortable list of
-// architecture rows. Reads architectures + project from the workspace context.
+// Architectures tab view: section header (title + tagline + "New Architecture"),
+// a search/sort toolbar, and a searchable/sortable list of architecture rows.
+// Reads architectures, project, and real simulation totals from the backend.
 "use client";
 
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { useWorkspace } from "./workspace-context";
-import { buildArchitectureCards } from "@/data/project-overview";
+import { buildArchitectureCards } from "@/data/architecture-view";
+import { useSimulationList } from "@/features/simulations/useSimulationList";
 import { deleteArchitectureApi } from "@/lib/api/architectures";
 import { ArchitectureListItem } from "./ArchitectureListItem";
 import { toast } from "@/lib/utils";
@@ -29,36 +30,37 @@ export function ArchitecturesView() {
   const [sort, setSort] =
     useState<(typeof SORT_OPTIONS)[number]["value"]>("recent");
 
-  // Pair each raw architecture with its enriched card, then filter + sort.
+  const params = useMemo(() => ({ projectId, limit: 100 }), [projectId]);
+  const { items: simulations } = useSimulationList(params);
+
+  // Merge real simulation totals into each architecture card, then filter + sort.
   const items = useMemo(() => {
-    const cards = buildArchitectureCards(architectures);
-    const paired = architectures.map((raw, i) => ({ raw, card: cards[i] }));
+    const cards = buildArchitectureCards(architectures, simulations);
 
     const q = query.trim().toLowerCase();
-    const filtered = paired.filter(
-      (p) =>
+    const filtered = cards.filter(
+      (card) =>
         !q ||
-        p.card.name.toLowerCase().includes(q) ||
-        p.card.description.toLowerCase().includes(q),
+        card.name.toLowerCase().includes(q) ||
+        card.description.toLowerCase().includes(q),
     );
 
     return [...filtered].sort((a, b) => {
       switch (sort) {
         case "name":
-          return a.card.name.localeCompare(b.card.name);
+          return a.name.localeCompare(b.name);
         case "components":
-          return b.card.componentCount - a.card.componentCount;
+          return b.componentCount - a.componentCount;
         case "simulations":
-          return b.card.simulations - a.card.simulations;
+          return b.simulationCount - a.simulationCount;
         case "recent":
         default:
           return (
-            new Date(b.raw.updatedAt).getTime() -
-            new Date(a.raw.updatedAt).getTime()
+            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
           );
       }
     });
-  }, [architectures, query, sort]);
+  }, [architectures, simulations, query, sort]);
 
   async function handleDelete(id: string) {
     try {
@@ -116,7 +118,7 @@ export function ArchitecturesView() {
                   {option.label}
                 </option>
               ))}
-              </select>
+            </select>
           </div>
         </div>
       </div>
@@ -127,10 +129,10 @@ export function ArchitecturesView() {
         </p>
       ) : (
         <div className="flex flex-col gap-3">
-          {items.map((p) => (
+          {items.map((card) => (
             <ArchitectureListItem
-              key={p.card.id}
-              card={p.card}
+              key={card.id}
+              card={card}
               projectId={projectId}
               onDeleted={handleDelete}
               onUpdated={reload}

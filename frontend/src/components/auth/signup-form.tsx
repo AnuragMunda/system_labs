@@ -7,17 +7,14 @@ import { useAppDispatch } from "@/store/hooks";
 import { registerThunk } from "@/store/authSlice";
 import { AuthInput } from "./ui/auth-input";
 import { PasswordInput } from "./ui/password-input";
-import { AuthCheckbox } from "./ui/auth-checkbox";
-import { AuthDivider } from "./ui/auth-divider";
-import { SocialAuthButton } from "./ui/social-auth-button";
 import { AuthSubmitButton } from "./ui/auth-submit-button";
 import { FormError } from "./ui/form-error";
 import { PasswordStrength, getPasswordRequirements } from "./ui/password-strength";
 import { EMAIL_PATTERN } from "@/lib/constants";
 import { validateForm, type FormErrors } from "@/lib/utils";
 
-// Signup form: validates name/email/password/confirm/terms, enforces password
-// requirements via PasswordStrength, then fakes the registration request.
+// Signup form: validates name/email/password/confirm and enforces password
+// requirements via PasswordStrength, then registers with the backend.
 export function SignupForm() {
   const router = useRouter();
   const dispatch = useAppDispatch();
@@ -25,7 +22,6 @@ export function SignupForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [agreed, setAgreed] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [formError, setFormError] = useState<string | undefined>();
   const [submitting, setSubmitting] = useState(false);
@@ -35,7 +31,7 @@ export function SignupForm() {
     setFormError(undefined);
 
     const nextErrors = validateForm(
-      { name, email, password, confirmPassword, agreed },
+      { name, email, password, confirmPassword },
       {
         name: { required: "Enter your full name." },
         email: {
@@ -55,12 +51,6 @@ export function SignupForm() {
         confirmPassword: {
           required: "Confirm your password.",
           match: { field: "password", message: "Passwords do not match." },
-        },
-        agreed: {
-          checked: {
-            message:
-              "You must agree to the Terms of Service and Privacy Policy.",
-          },
         },
       },
     );
@@ -139,43 +129,11 @@ export function SignupForm() {
         disabled={submitting}
       />
 
-      <div>
-        <AuthCheckbox
-          name="terms"
-          checked={agreed}
-          onChange={(e) => setAgreed(e.target.checked)}
-          disabled={submitting}
-          label={
-            <>
-              I agree to the{" "}
-              <Link
-                href="/terms"
-                className="text-foreground hover:text-primary"
-              >
-                Terms of Service
-              </Link>{" "}
-              and{" "}
-              <Link
-                href="/privacy"
-                className="text-foreground hover:text-primary"
-              >
-                Privacy Policy
-              </Link>
-            </>
-          }
-        />
-        <FormError message={errors.terms} />
-      </div>
-
       <AuthSubmitButton
         label="Create Account"
         loadingLabel="Creating account..."
         loading={submitting}
       />
-
-      <AuthDivider />
-
-      <SocialAuthButton disabled />
 
       <p className="mt-2 text-center text-sm text-muted-foreground">
         Already have an account?{" "}

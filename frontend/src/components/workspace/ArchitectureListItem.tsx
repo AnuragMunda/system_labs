@@ -1,17 +1,14 @@
-// Compact architecture row for the workspace Architectures tab. Shows health,
-// description, headline stats (components / version / simulations / last modified),
-// and the action row [Open] [Simulate] [Compare] [•••]. "Open" has no editor yet
-// (toast); "Simulate" routes to the placeholder; "Compare" toasts; "Delete" is real.
+// Compact architecture row for the workspace Architectures tab. Shows the real
+// graph counts, simulation total, and modified time, with actions to open the
+// editor, view simulations, edit, or delete.
 "use client";
 
 import Link from "next/link";
 import { useState } from "react";
-import { MoreHorizontal, Play, GitCompare, SquareArrowOutUpRight } from "lucide-react";
-import { HEALTH_STYLES } from "@/lib/health";
-import { toast } from "@/lib/utils";
+import { MoreHorizontal, Play, SquareArrowOutUpRight } from "lucide-react";
 import { EditArchitectureDialog } from "./EditArchitectureDialog";
 import { DeleteArchitectureDialog } from "./DeleteArchitectureDialog";
-import type { ArchitectureOverviewCard } from "@/data/project-overview";
+import type { ArchitectureCardData } from "@/data/architecture-view";
 
 // Renders one architecture as a compact, full-width list row.
 export function ArchitectureListItem({
@@ -20,29 +17,20 @@ export function ArchitectureListItem({
   onDeleted,
   onUpdated,
 }: {
-  card: ArchitectureOverviewCard;
+  card: ArchitectureCardData;
   projectId: string;
   onDeleted: (id: string) => void;
   onUpdated: () => void;
 }) {
-  const styles = HEALTH_STYLES[card.health];
   const [menuOpen, setMenuOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const simHref = `/projects/${projectId}/simulations`;
   const editorHref = `/projects/${projectId}/architectures/${card.id}`;
-
-  function openEditor() {
-    window.open(editorHref, "_blank", "noopener,noreferrer");
-  }
+  const simulationsHref = `/projects/${projectId}/simulations`;
 
   return (
     <article className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 transition-colors hover:border-border-strong sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-start gap-3">
-        <span
-          className={`mt-1.5 size-2 shrink-0 rounded-full ${styles.dot}`}
-          aria-hidden="true"
-        />
         <div className="min-w-0">
           <h3 className="text-sm font-semibold tracking-tight text-foreground">
             {card.name}
@@ -56,35 +44,26 @@ export function ArchitectureListItem({
       <div className="flex flex-col gap-3 sm:items-end">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-muted-foreground">
           <span>{card.componentCount} components</span>
-          <span>{card.version}</span>
-          <span>{card.simulations} simulations</span>
+          <span>{card.connectionCount} connections</span>
+          <span>{card.simulationCount} simulations</span>
           <span>Last modified: {card.lastModified}</span>
         </div>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={openEditor}
+          <Link
+            href={editorHref}
             className="cursor-pointer inline-flex items-center gap-1.5 rounded-sm border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-muted"
           >
             <SquareArrowOutUpRight className="size-3.5" aria-hidden="true" />
             Open
-          </button>
+          </Link>
           <Link
-            href={simHref}
+            href={simulationsHref}
             className="cursor-pointer inline-flex items-center gap-1.5 rounded-sm border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-muted"
           >
             <Play className="size-3.5" aria-hidden="true" />
-            Simulate
+            Simulations
           </Link>
-          <button
-            type="button"
-            onClick={() => toast("Comparison coming soon")}
-            className="cursor-pointer inline-flex items-center gap-1.5 rounded-sm border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-muted"
-          >
-            <GitCompare className="size-3.5" aria-hidden="true" />
-            Compare
-          </button>
 
           <div className="relative">
             <button
@@ -111,24 +90,21 @@ export function ArchitectureListItem({
                   role="menu"
                   className="absolute bottom-10 right-0 z-50 w-40 overflow-hidden rounded-md border border-border bg-card shadow-lg"
                 >
-                   <button
-                     type="button"
-                     role="menuitem"
-                     onClick={() => {
-                       setMenuOpen(false);
-                       openEditor();
-                     }}
-                     className="cursor-pointer block w-full px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-muted"
-                   >
-                     Open
-                   </button>
                   <Link
-                    href={simHref}
+                    href={editorHref}
                     role="menuitem"
                     onClick={() => setMenuOpen(false)}
                     className="cursor-pointer block w-full px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-muted"
                   >
-                    Simulate
+                    Open
+                  </Link>
+                  <Link
+                    href={simulationsHref}
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                    className="cursor-pointer block w-full px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-muted"
+                  >
+                    Simulations
                   </Link>
                   <button
                     type="button"
@@ -140,17 +116,6 @@ export function ArchitectureListItem({
                     className="cursor-pointer block w-full px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-muted"
                   >
                     Edit
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      toast("Comparison coming soon");
-                    }}
-                    className="cursor-pointer block w-full px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-muted"
-                  >
-                    Compare
                   </button>
                   <button
                     type="button"

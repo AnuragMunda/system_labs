@@ -48,13 +48,16 @@ interface PaginatedArchitectures {
   pagination: { page: number; limit: number; total: number; totalPages: number };
 }
 
-// Fetches the caller's architectures for a project. A single large page is
-// requested so the workspace can render every card without paging.
+// Fetches the caller's architectures, optionally scoped to one project. A single
+// large page is requested so the workspace can render every card without paging.
 export async function listArchitecturesApi(
-  projectId: string,
+  projectId?: string,
 ): Promise<BackendArchitecture[]> {
+  const query = new URLSearchParams({ page: "1", limit: "100" });
+  if (projectId) query.set("projectId", projectId);
+
   const data = await apiFetch<PaginatedArchitectures>(
-    `/api/v1/architectures?projectId=${encodeURIComponent(projectId)}&page=1&limit=100`,
+    `/api/v1/architectures?${query.toString()}`,
   );
   return data.items;
 }

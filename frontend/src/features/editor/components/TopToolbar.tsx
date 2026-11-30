@@ -1,17 +1,15 @@
 "use client";
 
 // Editor top toolbar: breadcrumb (project / architecture), inline-editable name,
-// undo/redo, zoom controls + fit, simulation controls, Share, Export, and the AI
-// panel toggle. Zoom/fit actions use the React Flow instance (must be within a
-// ReactFlowProvider); zoom level is passed in from the canvas via the shell.
+// undo/redo, zoom controls + fit, simulation controls, and Export. Zoom/fit
+// actions use the React Flow instance (must be within a ReactFlowProvider); zoom
+// level is passed in from the canvas via the shell.
 import {
   Check,
   Download,
   Loader2,
   Maximize2,
   Redo2,
-  Share2,
-  Sparkles,
   Terminal,
   Undo2,
   ZoomIn,
@@ -22,7 +20,7 @@ import { useReactFlow } from "@xyflow/react";
 import Link from "next/link";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { redo, setName, toggleAiPanel, undo } from "@/store/editorSlice";
+import { redo, setName, undo } from "@/store/editorSlice";
 import type { SimulationRunState } from "@/store/simulationsSlice";
 import { SimulationControls } from "@/features/simulations/SimulationControls";
 import { useEffect, useRef, useState } from "react";
@@ -52,7 +50,6 @@ export function TopToolbar({
 }) {
   const dispatch = useAppDispatch();
   const name = useAppSelector((s) => s.editor.name);
-  const aiOpen = useAppSelector((s) => s.editor.aiPanelOpen);
   const canUndo = useAppSelector((s) => s.editor.past.length > 0);
   const canRedo = useAppSelector((s) => s.editor.future.length > 0);
   const dirty = useAppSelector((s) => s.editor.dirty);
@@ -81,18 +78,6 @@ export function TopToolbar({
   const nodes = useAppSelector((s) => s.editor.nodes);
   const edges = useAppSelector((s) => s.editor.edges);
   const { zoomIn, zoomOut, fitView } = useReactFlow();
-
-  function handleShare() {
-    const href = window.location.href;
-    if (navigator.clipboard) {
-      navigator.clipboard
-        .writeText(href)
-        .then(() => toast("Link copied to clipboard"))
-        .catch(() => toast("Could not copy link"));
-    } else {
-      toast("Link copied to clipboard");
-    }
-  }
 
   function handleExport() {
     const payload = {
@@ -218,30 +203,11 @@ export function TopToolbar({
 
         <button
           type="button"
-          onClick={handleShare}
-          className="inline-flex items-center gap-1.5 rounded-sm border border-border px-2.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-        >
-          <Share2 className="size-3.5" />
-          Share
-        </button>
-        <button
-          type="button"
           onClick={handleExport}
           className="inline-flex items-center gap-1.5 rounded-sm border border-border px-2.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
         >
           <Download className="size-3.5" />
           Export
-        </button>
-        <button
-          type="button"
-          onClick={() => dispatch(toggleAiPanel())}
-          aria-label="Toggle AI panel"
-          aria-pressed={aiOpen}
-          className={`inline-flex size-8 items-center justify-center rounded-sm border transition-colors ${
-            aiOpen ? "border-primary bg-primary/10 text-primary" : "border-border text-foreground hover:bg-muted"
-          }`}
-        >
-          <Sparkles className="size-4" />
         </button>
       </div>
     </header>

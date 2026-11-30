@@ -1,7 +1,6 @@
 // "Edit Project" modal — opened from a card's "•••" menu. Prefilled with the
 // project's current values and, on submit, calls the backend update endpoint.
-// Unlike the create modal it has no "Start from" section (visibility/name/desc
-// only), per the update API. Controlled by the parent (open/onClose).
+// Controlled by the parent (open/onClose).
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -105,7 +104,6 @@ function EditProjectModalContent({
             onDescriptionChange={setDescription}
             visibility={visibility}
             onVisibilityChange={setVisibility}
-            showStartFrom={false}
             nameRef={nameRef}
           />
         </div>

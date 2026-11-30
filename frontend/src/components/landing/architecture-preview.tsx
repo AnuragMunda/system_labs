@@ -1,5 +1,5 @@
 // Landing "interface" section — three mocked product screens (editor,
-// observability, chaos console) to showcase the look and feel of the app.
+// metrics, failure analysis) to showcase the look and feel of the app.
 import { AlertTriangle, Cpu, Network, Terminal } from "lucide-react";
 import { BRAND_ACCENTS } from "@/lib/constants";
 
@@ -12,15 +12,15 @@ const SCREENS = [
     mock: "editor",
   },
   {
-    title: "Live Observability",
-    desc: "Grafana-grade dashboards wired directly to your running simulation.",
+    title: "Run Metrics",
+    desc: "Request, latency, queue, and failure metrics from your simulation runs.",
     icon: Cpu,
     accent: BRAND_ACCENTS.cyan,
     mock: "observability",
   },
   {
-    title: "Chaos Console",
-    desc: "Inject failures with the precision of a CLI and the visibility of a GUI.",
+    title: "Failure Analysis",
+    desc: "Inspect component health and failure breakdowns after a run.",
     icon: AlertTriangle,
     accent: BRAND_ACCENTS.warning,
     mock: "chaos",
@@ -212,25 +212,25 @@ function MockObservability() {
   );
 }
 
-function MockChaos() {
+function MockFailures() {
   return (
     <div className="p-3 h-full font-mono text-[10px]">
       <div className="flex items-center gap-1.5 mb-2">
         <Terminal className="w-3 h-3 text-accent" />
-        <span className="text-muted-foreground">chaos@console:~$</span>
+        <span className="text-muted-foreground">simulation@run:~$</span>
       </div>
       <div className="space-y-0.5 text-muted-foreground">
           <div className="text-primary">
-            $ inject --node orders-svc --type latency --value 500ms
+            $ observe --run latest --breakdown failures
         </div>
         <div className="text-muted-foreground">
           {" "}
-          → injecting 500ms latency into orders-svc
+          → run completed (seed 42)
         </div>
-        <div className="text-muted-foreground"> → monitoring cascade effects...</div>
+        <div className="text-muted-foreground"> → summarising component health...</div>
         <div className="text-accent">
           {" "}
-          ⚠ p99 rising on payments-svc (142ms → 380ms)
+          ⚠ payments-svc p95 rose (142ms → 380ms)
         </div>
         <div className="text-danger">
           {" "}
@@ -247,7 +247,7 @@ function MockChaos() {
           <div className="text-primary"> ✓ recovery detected after 47s</div>
         <div className="text-muted-foreground">
           {" "}
-          → report saved: /reports/chaos-2026-08-12.json
+          → failure breakdown ready
         </div>
         <div className="text-muted-foreground mt-1">
           $ <span className="animate-blink">█</span>
@@ -261,7 +261,7 @@ function MockChaos() {
 // product screens, each rendered by its own mock component.
 export function ArchitecturePreview() {
   return (
-    <section className="relative py-24 border-t border-border">
+    <section id="architectures" className="relative py-24 border-t border-border">
       <div className="max-w-[1600px] mx-auto px-6">
         <div className="mb-12">
           <div className="flex items-center gap-2 text-[11px] font-mono text-muted-foreground mb-3">
@@ -301,7 +301,7 @@ export function ArchitecturePreview() {
                 <div className="h-56 bg-card">
                   {s.mock === "editor" && <MockEditor />}
                   {s.mock === "observability" && <MockObservability />}
-                  {s.mock === "chaos" && <MockChaos />}
+                  {s.mock === "chaos" && <MockFailures />}
                 </div>
                 {/* footer */}
                 <div className="px-3 py-2.5 border-t border-border">

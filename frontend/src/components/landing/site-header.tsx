@@ -1,16 +1,14 @@
 // Site header / top navigation bar for the landing page.
 import Link from "next/link";
-import { Command, Terminal } from "lucide-react";
+import { Terminal } from "lucide-react";
 
 const NAV_LINKS = [
   { label: "Product", href: "#features" },
   { label: "How it works", href: "#how-it-works" },
   { label: "Architectures", href: "#architectures" },
-  { label: "Docs", href: "#docs" },
 ];
 
-// SiteHeader — sticky translucent nav with brand, primary links, command-palette
-// trigger, and Sign In / Get Started actions.
+// SiteHeader — sticky translucent nav with brand, primary links, and auth actions.
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur-md">
@@ -35,14 +33,6 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-8">
-          <button
-            type="button"
-            className="hidden items-center gap-2 rounded-sm border border-border bg-card px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground sm:flex"
-            aria-label="Open command palette"
-          >
-            <Command className="size-3.5" aria-hidden="true" />
-            <span className="font-mono">K</span>
-          </button>
           <Link
             href="/login"
             className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground sm:inline"

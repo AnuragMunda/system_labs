@@ -1,30 +1,40 @@
-// Project Overview page (`/projects/[id]`): the workspace landing tab. Reads the
-// project's architectures from the workspace context and composes the health strip,
-// architectures grid, comparison, and recent simulations/experiments/activity.
+// Project Overview page (`/projects/[id]`): the workspace landing tab. Composes
+// real project totals, the architecture grid, and the project's recent
+// simulations from backend data.
 "use client";
 
+import { useMemo } from "react";
 import { useWorkspace } from "@/components/workspace/workspace-context";
 import { deleteArchitectureApi } from "@/lib/api/architectures";
-import {
-  buildArchitectureCards,
-  PROJECT_HEALTH_DEFAULTS,
-} from "@/data/project-overview";
-import { ProjectHealth } from "@/components/workspace/ProjectHealth";
+import { buildArchitectureCards } from "@/data/architecture-view";
+import { useSimulationList } from "@/features/simulations/useSimulationList";
+import { formatRelativeTime } from "@/lib/utils";
+import { ProjectStats } from "@/components/workspace/ProjectStats";
 import { ArchitecturesSection } from "@/components/workspace/ArchitecturesSection";
-import { ArchitectureComparison } from "@/components/workspace/ArchitectureComparison";
 import { RecentSimulations } from "@/components/workspace/RecentSimulations";
-import { RecentExperiments } from "@/components/workspace/RecentExperiments";
-import { RecentActivity } from "@/components/workspace/RecentActivity";
 import { toast } from "@/lib/utils";
 
 // Renders the full Overview tab content for the current project.
 export default function ProjectOverviewPage() {
-  const { projectId, architectures, reload } = useWorkspace();
-  const cards = buildArchitectureCards(architectures);
-  const health = {
-    ...PROJECT_HEALTH_DEFAULTS,
-    architectures: architectures.length,
-  };
+  const { projectId, project, architectures, reload } = useWorkspace();
+  const params = useMemo(() => ({ projectId, limit: 100 }), [projectId]);
+  const { items: simulations, total } = useSimulationList(params);
+
+  const cards = buildArchitectureCards(architectures, simulations);
+  const componentCount = architectures.reduce(
+    (sum, architecture) => sum + architecture.graph.nodes.length,
+    0,
+  );
+  const latestUpdatedAt = [
+    project?.updatedAt,
+    ...architectures.map((architecture) => architecture.updatedAt),
+  ]
+    .filter((value): value is string => Boolean(value))
+    .sort()
+    .at(-1);
+  const lastUpdated = latestUpdatedAt
+    ? formatRelativeTime(latestUpdatedAt) || "just now"
+    : "—";
 
   // Deletes an architecture, then refreshes the grid via the context reload.
   async function handleDelete(id: string) {
@@ -38,7 +48,12 @@ export default function ProjectOverviewPage() {
 
   return (
     <div className="flex flex-col gap-10">
-      <ProjectHealth health={health} />
+      <ProjectStats
+        architectures={architectures.length}
+        components={componentCount}
+        simulations={total}
+        lastUpdated={lastUpdated}
+      />
 
       <ArchitecturesSection
         projectId={projectId}
@@ -49,15 +64,7 @@ export default function ProjectOverviewPage() {
         limit={3}
       />
 
-      <ArchitectureComparison architectureNames={cards.map((card) => card.name)} />
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <RecentSimulations />
-        <RecentExperiments />
-        <div className="lg:col-span-2">
-          <RecentActivity />
-        </div>
-      </div>
+      <RecentSimulations items={simulations.slice(0, 5)} />
     </div>
   );
 }

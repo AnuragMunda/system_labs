@@ -1,5 +1,5 @@
 // "Create New Architecture" card shown at the end of the ARCHITECTURES grid.
-// Clicking it opens the New Architecture dialog (with Blank / Template / Duplicate / AI options).
+// Clicking it opens the New Architecture dialog.
 "use client";
 
 import { Plus } from "lucide-react";
@@ -30,7 +30,8 @@ export function CreateArchitectureCard({
             Create New Architecture
           </span>
           <span className="max-w-[16rem] text-xs text-muted-foreground">
-            Blank Architecture · From Template · Duplicate Existing · Generate with AI
+            Start with a blank canvas, add components in the editor, and run a
+            simulation.
           </span>
         </button>
       )}

@@ -1,24 +1,14 @@
-// Site footer for the landing page — brand blurb and link columns.
+// Site footer for the landing page — brand blurb and real auth destinations.
 import Link from "next/link";
 import { Terminal } from "lucide-react";
 
-const FOOTER_COLUMNS: { title: string; links: string[] }[] = [
-  {
-    title: "Product",
-    links: ["Editor", "Simulation Engine", "Pricing", "Changelog"],
-  },
-  { title: "Resources", links: ["Documentation", "GitHub", "Community"] },
-  { title: "Company", links: ["Privacy", "Terms"] },
-];
-
-// SiteFooter — renders the brand block, link columns from FOOTER_COLUMNS,
-// and the bottom status/copyright bar.
+// SiteFooter — renders the brand block, auth links, and the copyright bar.
 export function SiteFooter() {
   return (
     <footer className="bg-background">
       <div className="mx-auto max-w-[1600px] px-6 py-14">
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
-          <div className="col-span-2 sm:col-span-1">
+        <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
+          <div>
             <Link href="/" className="flex items-center gap-2">
               <Terminal className="size-4 text-primary" aria-hidden="true" />
               <span className="font-mono text-sm font-medium text-foreground">
@@ -31,35 +21,24 @@ export function SiteFooter() {
             </p>
           </div>
 
-          {FOOTER_COLUMNS.map((column) => (
-            <div key={column.title}>
-              <h4 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-                {column.title}
-              </h4>
-              <ul className="mt-4 flex flex-col gap-2.5">
-                {column.links.map((link) => (
-                  <li key={link}>
-                    <Link
-                      href="#"
-                      className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      {link}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <nav className="flex items-center gap-6 text-sm" aria-label="Account">
+            <Link
+              href="/login"
+              className="text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Sign in
+            </Link>
+            <Link
+              href="/signup"
+              className="text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Get started
+            </Link>
+          </nav>
         </div>
 
-        <div className="mt-12 flex flex-col gap-4 border-t border-border pt-6 font-mono text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <span>
-            © {new Date().getFullYear()} System Labs. All systems operational.
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="size-1.5 rounded-full bg-success" />
-            status: online
-          </span>
+        <div className="mt-12 border-t border-border pt-6 font-mono text-xs text-muted-foreground">
+          © {new Date().getFullYear()} System Labs.
         </div>
       </div>
     </footer>

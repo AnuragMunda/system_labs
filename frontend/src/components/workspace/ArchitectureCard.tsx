@@ -1,16 +1,14 @@
 // Large architecture card for the workspace Overview's ARCHITECTURES grid.
-// Identity + component count are real (from the API); the rest comes from seeded
-// enrichment. Cost-optimized architectures surface a monthly cost instead of error rate.
+// Identity, graph counts, simulation totals, and modified time are all real
+// backend data.
 "use client";
 
 import Link from "next/link";
 import { useState } from "react";
 import { MoreHorizontal, Play, SquareArrowOutUpRight } from "lucide-react";
-import { HEALTH_STYLES } from "@/lib/health";
-import { toast } from "@/lib/utils";
 import { EditArchitectureDialog } from "./EditArchitectureDialog";
 import { DeleteArchitectureDialog } from "./DeleteArchitectureDialog";
-import type { ArchitectureOverviewCard } from "@/data/project-overview";
+import type { ArchitectureCardData } from "@/data/architecture-view";
 
 // Small label/value metric row used in the card body.
 function Metric({ label, value }: { label: string; value: string }) {
@@ -31,17 +29,16 @@ export function ArchitectureCard({
   onDeleted,
   onUpdated,
 }: {
-  card: ArchitectureOverviewCard;
+  card: ArchitectureCardData;
   projectId: string;
   onDeleted: (id: string) => void;
   onUpdated: () => void;
 }) {
-  const styles = HEALTH_STYLES[card.health];
   const [menuOpen, setMenuOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const simHref = `/projects/${projectId}/simulations`;
-  const archHref = `/projects/${projectId}/architectures`;
+  const editorHref = `/projects/${projectId}/architectures/${card.id}`;
+  const simulationsHref = `/projects/${projectId}/simulations`;
 
   return (
     <article className="flex flex-col rounded-md border border-border bg-card transition-colors hover:border-border-strong">
@@ -50,15 +47,6 @@ export function ArchitectureCard({
           <h3 className="text-sm font-semibold tracking-tight text-foreground">
             {card.name}
           </h3>
-          <span
-            className={`flex shrink-0 items-center gap-1.5 text-xs ${styles.value}`}
-          >
-            <span
-              className={`size-1.5 rounded-full ${styles.dot}`}
-              aria-hidden="true"
-            />
-            {styles.label}
-          </span>
         </div>
 
         <p className="line-clamp-2 min-h-10 text-sm leading-relaxed text-muted-foreground">
@@ -67,14 +55,8 @@ export function ArchitectureCard({
 
         <div className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border pt-3">
           <Metric label="Components" value={String(card.componentCount)} />
-          <Metric label="Latest simulation" value={card.latestSimulation} />
-          <Metric label="P95" value={card.p95} />
-          {card.cost ? (
-            <Metric label="Cost" value={card.cost} />
-          ) : (
-            <Metric label="Error rate" value={card.errorRate ?? "—"} />
-          )}
-          <Metric label="Version" value={card.version} />
+          <Metric label="Connections" value={String(card.connectionCount)} />
+          <Metric label="Simulations" value={String(card.simulationCount)} />
           <Metric label="Last modified" value={card.lastModified} />
         </div>
       </div>
@@ -82,18 +64,18 @@ export function ArchitectureCard({
       <div className="flex items-center justify-between gap-2 border-t border-border px-4 py-3">
         <div className="flex items-center gap-2">
           <Link
-            href={archHref}
+            href={editorHref}
             className="inline-flex items-center gap-1.5 rounded-sm border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-muted"
           >
             <SquareArrowOutUpRight className="size-3.5" aria-hidden="true" />
-            Open Architecture
+            Open
           </Link>
           <Link
-            href={simHref}
+            href={simulationsHref}
             className="inline-flex items-center gap-1.5 rounded-sm border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-muted"
           >
             <Play className="size-3.5" aria-hidden="true" />
-            Run Simulation
+            Simulations
           </Link>
         </div>
 
@@ -123,7 +105,7 @@ export function ArchitectureCard({
                 className="absolute bottom-10 right-0 z-50 w-44 overflow-hidden rounded-md border border-border bg-card shadow-lg"
               >
                 <Link
-                  href={archHref}
+                  href={editorHref}
                   role="menuitem"
                   onClick={() => setMenuOpen(false)}
                   className="block w-full px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-muted"
@@ -131,12 +113,12 @@ export function ArchitectureCard({
                   Open
                 </Link>
                 <Link
-                  href={simHref}
+                  href={simulationsHref}
                   role="menuitem"
                   onClick={() => setMenuOpen(false)}
                   className="block w-full px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-muted"
                 >
-                  Run Simulation
+                  Simulations
                 </Link>
                 <button
                   type="button"
@@ -148,17 +130,6 @@ export function ArchitectureCard({
                   className="cursor-pointer block w-full px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-muted"
                 >
                   Edit
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    toast("Architecture duplicated (coming soon)");
-                  }}
-                  className="cursor-pointer block w-full px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-muted"
-                >
-                  Duplicate
                 </button>
                 <button
                   type="button"

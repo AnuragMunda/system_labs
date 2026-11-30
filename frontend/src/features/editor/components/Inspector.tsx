@@ -3,7 +3,7 @@
 // Right inspector panel. Context-sensitive:
 //  - nothing selected → "Architecture" summary (node/connection counts, health, cost)
 //  - node selected → tabbed config (Overview / Configuration / Scaling / Networking /
-//    Reliability / Observability) + Dependencies + Inject Failure
+//    Reliability / Observability) + Dependencies
 //  - edge selected → protocol / traffic / latency + delete
 // Every editable field dispatches `updateNodeData` / `updateEdgeData`; focus fires a
 // single history snapshot so an edit session collapses into one undo step.

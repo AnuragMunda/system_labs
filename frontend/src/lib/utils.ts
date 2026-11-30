@@ -21,8 +21,8 @@ export function formatRelativeTime(iso: string): string {
   return `${Math.floor(days / 7)}w ago`;
 }
 
-// Shows a transient, bottom-centered toast message. Used for "coming soon" / copy
-// actions where no dedicated UI exists yet. No-ops during SSR.
+// Shows a transient, bottom-centered toast message for lightweight action
+// feedback (export, delete failure, etc.). No-ops during SSR.
 export function toast(message: string) {
   if (typeof document === "undefined") return;
   const el = document.createElement("div");

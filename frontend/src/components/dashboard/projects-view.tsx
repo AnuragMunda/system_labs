@@ -1,39 +1,23 @@
 // Projects page body: header with the "New Project" CTA, a toolbar for
-// search / filter / sort / grid-list toggle, and a grid or list of ProjectCards.
-// Projects are fetched from the backend; all toolbar controls are client-side.
+// search / sort / grid-list toggle, and a grid or list of ProjectCards.
+// Projects and their real counts are fetched from the backend; toolbar controls
+// are client-side.
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
 import { LayoutGrid, List, Search } from "lucide-react";
-import { type Project } from "@/data/dashboard-data";
 import { ProjectCard } from "./ui/project-card";
 import { NewProjectDialog } from "./new-project-dialog";
 import { fetchProjects } from "@/store/projectsSlice";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
-// Health filter values surfaced in the Filter dropdown.
-const HEALTH_FILTERS = [
-  { value: "all", label: "All health" },
-  { value: "healthy", label: "Healthy" },
-  { value: "degraded", label: "Degraded" },
-  { value: "critical", label: "Critical" },
-] as const;
-
-// Sort options surfaced in the Sort dropdown.
+// Sort options surfaced in the Sort dropdown. All values are real backend data.
 const SORT_OPTIONS = [
   { value: "activity", label: "Last activity" },
   { value: "name", label: "Name" },
   { value: "components", label: "Components" },
   { value: "simulations", label: "Simulations" },
-  { value: "health", label: "Health" },
 ] as const;
-
-// Severity order for the "Health" sort (healthy first).
-const HEALTH_ORDER: Record<Project["health"], number> = {
-  healthy: 0,
-  degraded: 1,
-  critical: 2,
-};
 
 // Renders the Projects header, toolbar, and project grid/list.
 export function ProjectsView() {
@@ -42,29 +26,27 @@ export function ProjectsView() {
   const status = useAppSelector((state) => state.projects.status);
 
   const [query, setQuery] = useState("");
-  const [healthFilter, setHealthFilter] = useState<(typeof HEALTH_FILTERS)[number]["value"]>("all");
   const [sort, setSort] = useState<(typeof SORT_OPTIONS)[number]["value"]>("activity");
   const [view, setView] = useState<"grid" | "list">("grid");
 
-  // Load the user's projects once on mount.
+  // Refresh the project list (and its real aggregates) on mount so counts stay
+  // current after architectures or simulations change elsewhere.
   useEffect(() => {
-    if (status === "idle") dispatch(fetchProjects());
-  }, [status, dispatch]);
+    dispatch(fetchProjects());
+  }, [dispatch]);
 
-  // Filter by search term + health, then sort by the selected key.
+  // Filter by search term, then sort by the selected real-data key.
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
 
-    const filtered = projects.filter((project) => {
-      const matchesQuery =
+    const filtered = projects.filter(
+      (project) =>
         !q ||
         project.name.toLowerCase().includes(q) ||
-        project.description.toLowerCase().includes(q);
-      const matchesHealth = healthFilter === "all" || project.health === healthFilter;
-      return matchesQuery && matchesHealth;
-    });
+        project.description.toLowerCase().includes(q),
+    );
 
-    const sorted = [...filtered].sort((a, b) => {
+    return [...filtered].sort((a, b) => {
       switch (sort) {
         case "name":
           return a.name.localeCompare(b.name);
@@ -72,16 +54,14 @@ export function ProjectsView() {
           return b.componentCount - a.componentCount;
         case "simulations":
           return b.simulationCount - a.simulationCount;
-        case "health":
-          return HEALTH_ORDER[a.health] - HEALTH_ORDER[b.health];
         case "activity":
         default:
-          return a.activityRank - b.activityRank;
+          return (
+            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+          );
       }
     });
-
-    return sorted;
-  }, [projects, query, healthFilter, sort]);
+  }, [projects, query, sort]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -115,26 +95,6 @@ export function ProjectsView() {
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="sr-only" htmlFor="health-filter">
-            Filter by health
-          </label>
-          <select
-            id="health-filter"
-            value={healthFilter}
-            onChange={(event) =>
-              setHealthFilter(
-                event.target.value as (typeof HEALTH_FILTERS)[number]["value"],
-              )
-            }
-            className="rounded-sm border border-border bg-card px-2.5 py-1.5 text-sm text-foreground transition-colors hover:border-border-strong focus:border-border-strong focus:outline-none"
-          >
-            {HEALTH_FILTERS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-
           <label className="sr-only" htmlFor="sort">
             Sort projects
           </label>
@@ -198,7 +158,7 @@ export function ProjectsView() {
         </p>
       ) : visible.length === 0 ? (
         <p className="rounded-md border border-dashed border-border px-4 py-12 text-center text-sm text-muted-foreground">
-          No projects match your filters.
+          No projects match your search.
         </p>
       ) : view === "grid" ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

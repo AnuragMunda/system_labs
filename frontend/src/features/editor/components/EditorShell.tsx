@@ -1,7 +1,7 @@
 "use client";
 
-// Editor shell: lays out the toolbar, left palette, canvas (~70%), right inspector
-// and AI panel, and the bottom telemetry bar. Hosts the ReactFlowProvider so the
+// Editor shell: lays out the toolbar, left palette, canvas (~70%), right
+// inspector, and the bottom telemetry bar. Hosts the ReactFlowProvider so the
 // toolbar can drive zoom/fit. Owns the backend simulation run (create → start →
 // poll) and the debounced autosave of the architecture graph.
 import { useCallback, useEffect, useState } from "react";
@@ -38,7 +38,6 @@ import { TopToolbar } from "./TopToolbar";
 import { ComponentPalette } from "./ComponentPalette";
 import { Canvas } from "./Canvas";
 import { Inspector } from "./Inspector";
-import { AIPanel } from "./AIPanel";
 import { TelemetryDrawer } from "./TelemetryBar";
 import type { BackendArchitecture } from "@/lib/api/architectures";
 
@@ -230,7 +229,6 @@ export function EditorShell({
             collapsed={inspectorCollapsed}
             onToggle={() => setInspectorCollapsed((c) => !c)}
           />
-          <AIPanel />
         </div>
         <TelemetryDrawer run={run} onRemoved={handleRemoved} />
       </div>

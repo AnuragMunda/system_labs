@@ -45,7 +45,6 @@ interface EditorState {
   dirty: boolean;
   saving: boolean;
   lastSavedAt: string | null;
-  aiPanelOpen: boolean;
 }
 
 const initialState: EditorState = {
@@ -63,7 +62,6 @@ const initialState: EditorState = {
   dirty: false,
   saving: false,
   lastSavedAt: null,
-  aiPanelOpen: false,
 };
 
 const HISTORY_LIMIT = 50;
@@ -368,10 +366,6 @@ const editorSlice = createSlice({
         if (e.data) e.data = { ...e.data, live: undefined, flowing: false };
       });
     },
-
-    toggleAiPanel(state) {
-      state.aiPanelOpen = !state.aiPanelOpen;
-    },
   },
 });
 
@@ -396,7 +390,6 @@ export const {
   markSaved,
   applySimulationMetrics,
   clearSimulationMetrics,
-  toggleAiPanel,
 } = editorSlice.actions;
 
 export default editorSlice.reducer;

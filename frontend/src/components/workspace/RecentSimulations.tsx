@@ -1,13 +1,12 @@
 "use client";
 
 // RECENT SIMULATIONS section: the project's latest real runs with their backend
-// lifecycle status.
+// lifecycle status. The parent supplies the already-fetched summaries.
 import Link from "next/link";
-import { useMemo } from "react";
 
 import { useWorkspace } from "./workspace-context";
-import { useSimulationList } from "@/features/simulations/useSimulationList";
 import { SimulationStatusPill } from "@/features/simulations/SimulationStatusPill";
+import type { SimulationSummary } from "@/lib/api/simulations";
 
 function formatRelative(iso: string): string {
   const then = new Date(iso).getTime();
@@ -23,13 +22,12 @@ function formatRelative(iso: string): string {
   return `${days}d ago`;
 }
 
-export function RecentSimulations() {
+export function RecentSimulations({ items }: { items: SimulationSummary[] }) {
   const { projectId, architectures } = useWorkspace();
-  const params = useMemo(() => ({ projectId, limit: 5 }), [projectId]);
-  const { items } = useSimulationList(params);
 
   const architectureName = (id: string) =>
-    architectures.find((a) => a.id === id)?.name ?? "Architecture";
+    architectures.find((architecture) => architecture.id === id)?.name ??
+    "Architecture";
 
   return (
     <section className="flex flex-col gap-4 rounded-md border border-border bg-card p-5">
@@ -50,21 +48,21 @@ export function RecentSimulations() {
         </p>
       ) : (
         <ul className="flex flex-col divide-y divide-border">
-          {items.map((sim) => (
-            <li key={sim.id}>
+          {items.map((simulation) => (
+            <li key={simulation.id}>
               <Link
-                href={`/projects/${projectId}/simulations/${sim.id}`}
+                href={`/projects/${projectId}/simulations/${simulation.id}`}
                 className="flex items-center justify-between gap-3 py-2.5 transition-colors hover:bg-muted/30"
               >
                 <div className="flex min-w-0 flex-col">
                   <span className="text-sm font-medium text-foreground">
-                    {architectureName(sim.architectureId)}
+                    {architectureName(simulation.architectureId)}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    {formatRelative(sim.createdAt)}
+                    {formatRelative(simulation.createdAt)}
                   </span>
                 </div>
-                <SimulationStatusPill status={sim.status} />
+                <SimulationStatusPill status={simulation.status} />
               </Link>
             </li>
           ))}

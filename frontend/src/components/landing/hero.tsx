@@ -1,7 +1,7 @@
 // Landing hero section — the top banner of the page introducing the product
 // with a headline, CTAs, and a live architecture/telemetry preview.
 import Link from "next/link";
-import { ArrowRight, PlayCircle } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { ArchitectureCanvas } from "./architecture-canvas";
 import { TelemetryStrip } from "./ui/telemetry-strip";
 
@@ -20,11 +20,6 @@ export function Hero() {
       />
 
       <div className="relative mx-auto max-w-[1600px] px-6 pb-20 pt-16 lg:pt-24">
-        <div className="animate-rise mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 font-mono text-xs text-muted-foreground">
-          <span className="size-1.5 rounded-full bg-success animate-pulse-dot" />
-          v0.9 — simulation engine now supports network partitions
-        </div>
-
         <h1
           className="animate-rise max-w-3xl text-balance text-4xl font-semibold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-6xl"
           style={{ animationDelay: "0.05s" }}
@@ -38,7 +33,7 @@ export function Hero() {
           className="animate-rise mt-6 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground"
           style={{ animationDelay: "0.1s" }}
         >
-          Design distributed architectures, simulate real-world traffic and
+          Design distributed architectures, simulate configurable traffic and
           failures, and understand how your systems behave under pressure.
         </p>
 
@@ -53,25 +48,12 @@ export function Hero() {
             Start Building
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
-          <Link
-            href="#demo"
-            className="inline-flex items-center justify-center gap-2 rounded-sm border border-border bg-card px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-border-strong"
-          >
-            <PlayCircle
-              className="size-4 text-muted-foreground"
-              aria-hidden="true"
-            />
-            Explore a Demo
-          </Link>
         </div>
 
         <div className="animate-rise mt-14" style={{ animationDelay: "0.2s" }}>
           <div className="mb-3 flex items-center justify-between font-mono text-xs text-muted-foreground">
-            <span>architecture.live · production-mirror</span>
-            <span className="flex items-center gap-1.5">
-              <span className="size-1.5 rounded-full bg-success" />
-              streaming telemetry
-            </span>
+            <span>architecture.preview · sample topology</span>
+            <span>illustrative</span>
           </div>
           <ArchitectureCanvas />
           <TelemetryStrip />

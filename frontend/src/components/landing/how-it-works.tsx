@@ -1,5 +1,5 @@
-// Landing "workflow" section — the design → simulate → break → observe →
-// optimize pipeline, shown as both a flow diagram and a steps list.
+// Landing "workflow" section — the design → simulate → break → observe
+// pipeline, shown as both a flow diagram and a steps list.
 import { ArrowRight } from "lucide-react";
 import { BRAND_ACCENTS } from "@/lib/constants";
 
@@ -8,41 +8,33 @@ const STEPS = [
     n: "01",
     step: "DESIGN",
     description:
-      "Drag nodes onto the canvas. Connect them. Configure each one — instance type, replicas, retry policies, connection pools, caching strategies.",
-    bullets: ["10+ node types", "Custom connections", "Config per node"],
+      "Drag components onto the canvas, connect them, and configure replicas, CPU and memory, autoscaling, routing, timeouts, and retry policies.",
+    bullets: ["20 component types", "Custom connections", "Config per node"],
     accent: BRAND_ACCENTS.primary,
   },
   {
     n: "02",
     step: "SIMULATE",
     description:
-      "Generate traffic that mirrors reality. Steady-state, diurnal, flash-crowd, or your own custom distribution.",
-    bullets: ["Realistic load", "Geo distribution", "Custom patterns"],
+      "Configure the traffic rate and duration, pick a seed, and run the simulation. The same architecture, config, and seed produce the same result.",
+    bullets: ["Configurable load", "Deterministic seeds", "Live progress"],
     accent: BRAND_ACCENTS.cyan,
   },
   {
     n: "03",
     step: "BREAK",
     description:
-      "Inject chaos. Kill nodes, partition networks, saturate disks, add latency, drop packets. Watch failure cascade.",
-    bullets: ["Node failure", "Network partition", "Latency injection"],
+      "Tune retries, timeouts, and circuit breakers, then watch failures surface in per-component health, request failures, and failure reasons.",
+    bullets: ["Retries & timeouts", "Circuit breakers", "Failure reasons"],
     accent: BRAND_ACCENTS.warning,
   },
   {
     n: "04",
     step: "OBSERVE",
     description:
-      "Per-node metrics, distributed traces, service maps, flame graphs. See exactly where requests queue, retry, and fail.",
-    bullets: ["Live metrics", "Distributed traces", "Bottleneck analysis"],
+      "Inspect request and per-node metrics, latency summaries, queue depth, and failure breakdowns while the run progresses.",
+    bullets: ["Request metrics", "Per-node health", "Failure breakdown"],
     accent: BRAND_ACCENTS.purple,
-  },
-  {
-    n: "05",
-    step: "OPTIMIZE",
-    description:
-      "Compare architectures side by side. Run the same workload against two topologies. Let the optimizer suggest improvements.",
-    bullets: ["A/B comparison", "Cost analysis", "AI suggestions"],
-    accent: BRAND_ACCENTS.primary,
   },
 ];
 

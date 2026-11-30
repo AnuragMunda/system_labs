@@ -7,16 +7,12 @@ import { useAppDispatch } from "@/store/hooks";
 import { loginThunk } from "@/store/authSlice";
 import { AuthInput } from "./ui/auth-input";
 import { PasswordInput } from "./ui/password-input";
-import { AuthCheckbox } from "./ui/auth-checkbox";
-import { AuthDivider } from "./ui/auth-divider";
-import { SocialAuthButton } from "./ui/social-auth-button";
 import { AuthSubmitButton } from "./ui/auth-submit-button";
 import { FormError } from "./ui/form-error";
 import { EMAIL_PATTERN } from "@/lib/constants";
 import { validateForm, type FormErrors } from "@/lib/utils";
 
-// Login form: validates email/password, then fakes the sign-in request.
-// Includes remember-me checkbox, forgot-password link, and social auth entry.
+// Login form: validates email/password, then signs in with the backend.
 export function LoginForm() {
   const router = useRouter();
   const dispatch = useAppDispatch();
@@ -76,37 +72,22 @@ export function LoginForm() {
         disabled={submitting}
       />
 
-      <div>
-        <PasswordInput
-          label="Password"
-          name="password"
-          autoComplete="current-password"
-          placeholder="Enter your password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          error={errors.password}
-          disabled={submitting}
-        />
-        <div className="mt-3 flex items-center justify-between">
-          <AuthCheckbox name="remember" label="Remember me" disabled={submitting} />
-          <Link
-            href="/forgot-password"
-            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Forgot password?
-          </Link>
-        </div>
-      </div>
+      <PasswordInput
+        label="Password"
+        name="password"
+        autoComplete="current-password"
+        placeholder="Enter your password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        error={errors.password}
+        disabled={submitting}
+      />
 
       <AuthSubmitButton
         label="Sign In"
         loadingLabel="Signing in..."
         loading={submitting}
       />
-
-      <AuthDivider />
-
-      <SocialAuthButton disabled />
 
       <p className="mt-2 text-center text-sm text-muted-foreground">
         Don&apos;t have an account?{" "}

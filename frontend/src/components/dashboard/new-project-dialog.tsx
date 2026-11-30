@@ -1,17 +1,13 @@
 // "New Project" trigger + Create Project modal. Self-contained so it can be
 // opened from both the dashboard greeting header and the projects page without
-// shared state. Submission calls the backend create endpoint; startFrom/template/
-// AI are UI-only scaffolds the backend doesn't persist yet.
+// shared state. Submission calls the real backend create endpoint.
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Plus, X } from "lucide-react";
-import { templates, type ProjectVisibility } from "@/data/dashboard-data";
-import {
-  ProjectFormFields,
-  type StartFrom,
-} from "@/components/dashboard/project-form-fields";
+import type { ProjectVisibility } from "@/data/dashboard-data";
+import { ProjectFormFields } from "@/components/dashboard/project-form-fields";
 import { createProject } from "@/store/projectsSlice";
 import { useAppDispatch } from "@/store/hooks";
 
@@ -21,9 +17,6 @@ export function NewProjectDialog() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [visibility, setVisibility] = useState<ProjectVisibility>("private");
-  const [startFrom, setStartFrom] = useState<StartFrom>("empty");
-  const [templateId, setTemplateId] = useState<string>(templates[0]?.id ?? "");
-  const [systemDescription, setSystemDescription] = useState("");
   const [error, setError] = useState<string | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const dispatch = useAppDispatch();
@@ -47,14 +40,9 @@ export function NewProjectDialog() {
     setName("");
     setDescription("");
     setVisibility("private");
-    setStartFrom("empty");
-    setSystemDescription("");
-    setTemplateId(templates[0]?.id ?? "");
     setError(null);
   }
 
-  // Creates the project via the backend, then closes. The backend only persists
-  // name/description/visibility; startFrom/template/AI are UI-only for now.
   async function handleCreate() {
     if (!name.trim()) return;
     setError(null);
@@ -112,16 +100,7 @@ export function NewProjectDialog() {
                 onDescriptionChange={setDescription}
                 visibility={visibility}
                 onVisibilityChange={setVisibility}
-                showStartFrom
                 nameRef={nameRef}
-                startFrom={startFrom}
-                onStartFromChange={setStartFrom}
-                templates={templates}
-                templateId={templateId}
-                onTemplateIdChange={setTemplateId}
-                systemDescription={systemDescription}
-                onSystemDescriptionChange={setSystemDescription}
-                onGenerate={() => {}}
               />
             </div>
 

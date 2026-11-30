@@ -1,10 +1,7 @@
 // Landing "capabilities" section — a grid of the product's feature tiles.
 import {
-  Bot,
   Gauge,
-  GitCompare,
   PenTool,
-  Users,
   Waves,
   Zap,
   type LucideIcon,
@@ -25,37 +22,21 @@ const FEATURES: Feature[] = [
   {
     icon: Waves,
     title: "Simulate",
-    description: "Generate realistic traffic and workloads.",
+    description: "Drive your design with configurable request load.",
   },
   {
     icon: Zap,
     title: "Break",
-    description: "Inject failures and chaos.",
+    description: "Tune retries, timeouts, and circuit breakers.",
   },
   {
     icon: Gauge,
     title: "Observe",
     description: "Understand latency, throughput and bottlenecks.",
   },
-  {
-    icon: GitCompare,
-    title: "Optimize",
-    description: "Compare architectures and find better designs.",
-  },
-  {
-    icon: Users,
-    title: "Collaborate",
-    description: "Work with your team in real time.",
-  },
-  {
-    icon: Bot,
-    title: "AI Architect",
-    description: "Ask AI to analyze and improve your system.",
-  },
 ];
 
-// Features — renders the feature grid from the FEATURES list; the AI Architect
-// tile spans two columns on wider breakpoints.
+// Features — renders the feature grid from the FEATURES list.
 export function Features() {
   return (
     <section id="features" className="border-b border-border">
@@ -74,15 +55,12 @@ export function Features() {
         </div>
 
         <div className="grid grid-cols-1 gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURES.map((feature, index) => {
+          {FEATURES.map((feature) => {
             const Icon = feature.icon;
-            const isLast = index === FEATURES.length - 1;
             return (
               <div
                 key={feature.title}
-                className={`group bg-background p-6 transition-colors hover:bg-card ${
-                  isLast ? "sm:col-span-2 lg:col-span-2" : ""
-                }`}
+                className="group bg-background p-6 transition-colors hover:bg-card"
               >
                 <Icon
                   className="size-5 text-muted-foreground transition-colors group-hover:text-primary"

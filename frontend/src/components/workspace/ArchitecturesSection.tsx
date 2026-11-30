@@ -7,7 +7,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ArchitectureCard } from "./ArchitectureCard";
 import { CreateArchitectureCard } from "./CreateArchitectureCard";
-import type { ArchitectureOverviewCard } from "@/data/project-overview";
+import type { ArchitectureCardData } from "@/data/architecture-view";
 
 // Renders the architectures grid with the create card appended. When `limit` is
 // set, only that many cards are shown and a "View all" link is offered.
@@ -20,7 +20,7 @@ export function ArchitecturesSection({
   limit,
 }: {
   projectId: string;
-  cards: ArchitectureOverviewCard[];
+  cards: ArchitectureCardData[];
   onCreated: () => void;
   onDeleted: (id: string) => void;
   onUpdated: () => void;

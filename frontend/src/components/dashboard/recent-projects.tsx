@@ -15,13 +15,18 @@ export function RecentProjects() {
   const projects = useAppSelector((state) => state.projects.items);
   const status = useAppSelector((state) => state.projects.status);
 
+  // Refresh the project list (and its real aggregates) on mount so counts stay
+  // current after architectures or simulations change elsewhere.
   useEffect(() => {
-    if (status === "idle") dispatch(fetchProjects());
-  }, [status, dispatch]);
+    dispatch(fetchProjects());
+  }, [dispatch]);
 
   const recent = projects
     .slice()
-    .sort((a, b) => a.activityRank - b.activityRank)
+    .sort(
+      (a, b) =>
+        new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+    )
     .slice(0, 3);
 
   return (
